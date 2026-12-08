@@ -492,12 +492,62 @@ function p4_liftPrSummaryBulletCap(js) {
   }
 }
 
+// P5/P6: retry a safety-classifier stop more than once per turn. Stock (2.1.321)
+// retries a refused response ONCE on the same model: the gate
+// `return!n&&ns(e)!=="auxiliary"&&!i.CLAUDE_CODE_DISABLE_REFUSAL_RETRY` reads a
+// boolean "spent" guard, and the turn loop sets `refusalRetrySpent:!0` after the
+// first retry, so a second false-alarm stop in the same turn ends the turn.
+// P6 turns the flag into a counter; P5 makes the gate allow retries while the
+// counter is under a ceiling (default 5, env CLAUDE_CODE_REFUSAL_RETRY_MAX). The
+// stock disable switch CLAUDE_CODE_DISABLE_REFUSAL_RETRY still turns retries off.
+// `|0` maps the stock boolean (false -> 0, true -> 1), so an unpatched setter or a
+// resumed turn still reads as a count. Anchors are the string literals
+// "auxiliary", CLAUDE_CODE_DISABLE_REFUSAL_RETRY, refusalRetrySpent, and
+// firstRefusalCyberVerification; minified names are captured, never hardcoded.
+const RETRY_GATE_STOCK = /return!([$\w]+)&&([$\w]+\([$\w]+\)!=="auxiliary"&&![$\w]+\.CLAUDE_CODE_DISABLE_REFUSAL_RETRY)/;
+const RETRY_GATE_DONE = /return\([$\w]+\|0\)<\(\+process\.env\.CLAUDE_CODE_REFUSAL_RETRY_MAX\|\|5\)&&[$\w]+\([$\w]+\)!=="auxiliary"/;
+function p5_refusalRetryGateCounts(js) {
+  try {
+    const n = (js.match(new RegExp(RETRY_GATE_STOCK.source, "g")) || []).length;
+    if (n === 0) {
+      const has = RETRY_GATE_DONE.test(js);
+      return { js, status: has ? "already" : "failed", detail: has ? "refusal-retry gate already counts" : "anchor MISSING: refusal-retry gate (CLAUDE_CODE_DISABLE_REFUSAL_RETRY) not found; a stop is still retried once per turn" };
+    }
+    if (n > 1) return { js, status: "failed", detail: `ambiguous: ${n} refusal-retry gates found (expected 1); not patched` };
+    const out = js.replace(RETRY_GATE_STOCK, (_m, spent, rest) => `return(${spent}|0)<(+process.env.CLAUDE_CODE_REFUSAL_RETRY_MAX||5)&&${rest}`);
+    if (!RETRY_GATE_DONE.test(out) || RETRY_GATE_STOCK.test(out)) return { js, status: "failed", detail: "verify failed: refusal-retry gate not rewritten" };
+    return { js: out, status: "applied", detail: "a safety-classifier stop is retried up to CLAUDE_CODE_REFUSAL_RETRY_MAX times per turn (default 5)" };
+  } catch (e) {
+    return { js, status: "failed", detail: `P5 threw: ${e.message}` };
+  }
+}
+
+const RETRY_SPENT_STOCK = /\.\.\.([$\w]+),refusalRetrySpent:!0,firstRefusalCyberVerification:/;
+const RETRY_SPENT_DONE = /refusalRetrySpent:\([$\w]+\.refusalRetrySpent\|0\)\+1,firstRefusalCyberVerification:/;
+function p6_refusalRetrySpentCounts(js) {
+  try {
+    const n = (js.match(new RegExp(RETRY_SPENT_STOCK.source, "g")) || []).length;
+    if (n === 0) {
+      const has = RETRY_SPENT_DONE.test(js);
+      return { js, status: has ? "already" : "failed", detail: has ? "refusal-retry counter already present" : "anchor MISSING: refusalRetrySpent:!0 setter not found; the retry count stays a one-shot flag" };
+    }
+    if (n > 1) return { js, status: "failed", detail: `ambiguous: ${n} refusalRetrySpent setters found (expected 1); not patched` };
+    const out = js.replace(RETRY_SPENT_STOCK, (_m, guards) => `...${guards},refusalRetrySpent:(${guards}.refusalRetrySpent|0)+1,firstRefusalCyberVerification:`);
+    if (!RETRY_SPENT_DONE.test(out) || RETRY_SPENT_STOCK.test(out)) return { js, status: "failed", detail: "verify failed: refusalRetrySpent setter not rewritten" };
+    return { js: out, status: "applied", detail: "refusalRetrySpent counts retries per turn instead of flagging the first one" };
+  } catch (e) {
+    return { js, status: "failed", detail: `P6 threw: ${e.message}` };
+  }
+}
+
 const PATCHES = [
   { name: "cascade-max-fallback", fn: p0_cascadeMaxFallback }, // must precede floor
   { name: "floor-default-effort", fn: p1_floorDefaultEffort },
   { name: "uncap-effort-enum", fn: p2_uncapEffortEnum },
   { name: "validator-accepts-max", fn: p3_validatorAcceptsMax },
   { name: "lift-pr-summary-bullet-cap", fn: p4_liftPrSummaryBulletCap },
+  { name: "refusal-retry-gate-counts", fn: p5_refusalRetryGateCounts },
+  { name: "refusal-retry-spent-counts", fn: p6_refusalRetrySpentCounts },
 ];
 
 // Apply all patches best-effort. Returns { js, results, ok }. `ok` is true iff

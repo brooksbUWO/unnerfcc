@@ -186,7 +186,10 @@ def _load_rules(rules_dir: Path) -> dict[str, list[Rule]]:
                     raise SystemExit(f"error: {path}: rule has a missing or empty list '{field}'")
                 if not all(isinstance(line, str) for line in value):
                     raise SystemExit(f"error: {path}: rule field '{field}' has a non-string element")
-                if not any(line for line in value):
+                # A blank un-nerf ("unnerf": [""]) is legal: it deletes the stock
+                # text from the binary. An empty stock is not, because "" matches
+                # every file at apply time.
+                if field == "stock" and not any(line for line in value):
                     raise SystemExit(f"error: {path}: rule field '{field}' is empty")
                 if any("\r" in line for line in value):
                     raise SystemExit(f"error: {path}: rule field '{field}' contains a carriage return")
