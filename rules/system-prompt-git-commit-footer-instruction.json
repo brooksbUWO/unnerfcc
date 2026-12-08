@@ -1,0 +1,16 @@
+{
+ "id": "system-prompt-git-commit-footer-instruction",
+ "rules": [
+  {
+   "description": "suppress the git attribution trailer (no Co-Authored-By)",
+   "stock": [
+    "",
+    "- End git commit messages with ${COMMIT_FOOTER}."
+   ],
+   "unnerf": [
+    "",
+    "- Add no footer to a git commit message. Omit ${COMMIT_FOOTER} entirely."
+   ]
+  }
+ ]
+}

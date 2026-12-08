@@ -1,0 +1,14 @@
+{
+ "id": "system-prompt-git-pr-description-attribution-prefix",
+ "rules": [
+  {
+   "description": "suppress the git attribution trailer (no Co-Authored-By)",
+   "stock": [
+    "- End pull request descriptions with:"
+   ],
+   "unnerf": [
+    "- Write pull request descriptions with no attribution, credit, or co-author trailer."
+   ]
+  }
+ ]
+}

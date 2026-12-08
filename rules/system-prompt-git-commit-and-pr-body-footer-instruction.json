@@ -1,0 +1,14 @@
+{
+ "id": "system-prompt-git-commit-and-pr-body-footer-instruction",
+ "rules": [
+  {
+   "description": "suppress the git attribution trailer (no Co-Authored-By)",
+   "stock": [
+    "- End git commit messages and PR bodies with ${FOOTER_TEXT}."
+   ],
+   "unnerf": [
+    "- Add no footer to a git commit message or a PR body. Omit ${FOOTER_TEXT} entirely."
+   ]
+  }
+ ]
+}

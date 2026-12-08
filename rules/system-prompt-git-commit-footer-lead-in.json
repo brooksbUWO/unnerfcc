@@ -1,0 +1,16 @@
+{
+ "id": "system-prompt-git-commit-footer-lead-in",
+ "rules": [
+  {
+   "description": "suppress the git attribution trailer (no Co-Authored-By)",
+   "stock": [
+    "",
+    "- End git commit messages with:"
+   ],
+   "unnerf": [
+    "",
+    "- Add no footer and no attribution trailer to a git commit message."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "id": "system-prompt-git-commit-message-attribution-prefix",
+ "rules": [
+  {
+   "description": "suppress the git attribution trailer (no Co-Authored-By)",
+   "stock": [
+    "- End git commit messages with:"
+   ],
+   "unnerf": [
+    "- Write git commit messages with no attribution, credit, or co-author trailer."
+   ]
+  }
+ ]
+}

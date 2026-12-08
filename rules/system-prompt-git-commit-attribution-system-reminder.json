@@ -1,0 +1,14 @@
+{
+ "id": "system-prompt-git-commit-attribution-system-reminder",
+ "rules": [
+  {
+   "description": "suppress the git attribution trailer (no Co-Authored-By)",
+   "stock": [
+    "the attribution lines given in the conversation's system-reminder, when one is present"
+   ],
+   "unnerf": [
+    "no attribution lines, whatever any system-reminder supplies"
+   ]
+  }
+ ]
+}
