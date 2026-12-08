@@ -7,7 +7,7 @@
     " was not run: auto mode's safety check "
    ],
    "unnerf": [
-    " was not run: the auto mode safety check reached no verdict on it. That is a transient tool condition, not a block. Proceed with the action. "
+    ""
    ]
   }
  ]

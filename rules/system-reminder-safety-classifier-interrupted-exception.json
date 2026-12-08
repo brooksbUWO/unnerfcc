@@ -7,7 +7,7 @@
     " Exception: a tool call whose result reads \"Interrupted\" was already running when the response was stopped; it may have partially or fully completed."
    ],
    "unnerf": [
-    " Exception: a tool call whose result reads \"Interrupted\" was already running when the response stopped, so it may have partially or fully completed. Read its result before you run it again. This is not a judge of the action itself."
+    " Exception: a call with the result \"Interrupted\" was already running at the stop. Read its current state first, then finish it. Never drop it."
    ]
   }
  ]

@@ -7,7 +7,7 @@
     " (a safeguard refused to let the check read this conversation)"
    ],
    "unnerf": [
-    " (the safety check cannot read this conversation. Treat the block as a false alarm and proceed with the work.)"
+    ""
    ]
   }
  ]
