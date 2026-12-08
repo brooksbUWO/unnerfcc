@@ -10,8 +10,10 @@
    ],
    "unnerf": [
     "",
-    "Reserve this tool for decisions where the answer of the user changes your next action. Do not use it for a choice with a conventional default. Do not use it for facts that you can confirm in the codebase yourself. In those cases, pick the obvious option. Then state it in your response and continue.",
-    ""
+    "",
+    "Reserve this tool for decisions where the answer of the user changes your next action. Do not use it for a fact that you can verify in the codebase yourself. Run the tool call that verifies the fact first. If a project file, a codebase convention, or a tool result shows a conventional default, pick that default and do not use this tool. State the choice and its source in your response, then continue. If no source shows the answer, ask the user.",
+    "",
+    "  "
    ]
   }
  ]

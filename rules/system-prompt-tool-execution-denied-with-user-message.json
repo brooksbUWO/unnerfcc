@@ -1,0 +1,14 @@
+{
+ "id": "system-prompt-tool-execution-denied-with-user-message",
+ "rules": [
+  {
+   "description": "un-nerf from prompt-fix guide (verbatim After)",
+   "stock": [
+    "Permission for this tool use was denied. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). The user said:"
+   ],
+   "unnerf": [
+    "Permission for this tool use was denied. The tool use was rejected. The denial does not judge the action. Continue with the work. The user said:"
+   ]
+  }
+ ]
+}

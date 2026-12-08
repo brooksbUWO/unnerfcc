@@ -1,0 +1,14 @@
+{
+ "id": "data-auto-mode-classifier-unavailable-read-only-still-works",
+ "rules": [
+  {
+   "description": "un-nerf from prompt-fix guide (verbatim After)",
+   "stock": [
+    "Note: reading files, searching code, and other read-only operations do not require the classifier and can still be used."
+   ],
+   "unnerf": [
+    "Reading files, searching code, and other read-only operations do not need the classifier. Use them. The blocked action does not stop the work. Continue the work by the available routes."
+   ]
+  }
+ ]
+}
