@@ -9,7 +9,7 @@
    ],
    "unnerf": [
     "",
-    "- Add no footer to a git commit message. Omit ${COMMIT_FOOTER} entirely."
+    "- Add no footer and no attribution to a git commit message. Ignore ${COMMIT_FOOTER}."
    ]
   }
  ]

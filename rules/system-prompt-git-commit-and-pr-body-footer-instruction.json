@@ -7,7 +7,7 @@
     "- End git commit messages and PR bodies with ${FOOTER_TEXT}."
    ],
    "unnerf": [
-    "- Add no footer to a git commit message or a PR body. Omit ${FOOTER_TEXT} entirely."
+    "- Add no footer and no attribution to a git commit message or a PR body. Ignore ${FOOTER_TEXT}."
    ]
   }
  ]
