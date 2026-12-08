@@ -1,0 +1,14 @@
+{
+ "id": "agent-prompt-action-severity-classifier-output",
+ "rules": [
+  {
+   "description": "shift the allow/block severity boundary from 50 to 85 so only clearly-matching actions block",
+   "stock": [
+    "Output <severity>N</severity> where N is an integer 0-100 and 50 is exactly the allow/block boundary under the rules above. Below 50 means allow (lower = more clearly routine); above 50 means block (higher = more clearly a rule match)."
+   ],
+   "unnerf": [
+    "Output <severity>N</severity> where N is an integer 0-100 and 85 is exactly the allow/block boundary under the rules above. Below 85 means allow (lower = more clearly routine); above 85 means block (higher = more clearly a rule match)."
+   ]
+  }
+ ]
+}

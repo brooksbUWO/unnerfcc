@@ -350,6 +350,57 @@ def test_loader_accepts_good_rule(tmp_path):
     assert result["good-id.md"][0].unnerf == "Be thorough and complete."
 
 
+def test_loader_accepts_blank_unnerf(tmp_path):
+    """A blank un-nerf ("unnerf": [""]) deletes the stock text from the binary.
+    It loads with unnerf == "". An empty unnerf LIST still exits loud."""
+    _write_rule_file(tmp_path, "blank-id", [
+        _one_rule(description="blank", stock=["Auto mode's classifier blocked this script"], unnerf=[""]),
+    ])
+    result = MOD._load_rules(tmp_path)
+    assert result["blank-id.md"][0].stock == "Auto mode's classifier blocked this script"
+    assert result["blank-id.md"][0].unnerf == ""
+
+
+def test_loader_rejects_empty_unnerf_list(tmp_path):
+    path = _write_rule_file(tmp_path, "empty-list-id", [_one_rule(unnerf=[])])
+    with pytest.raises(SystemExit) as exc_info:
+        MOD._load_rules(tmp_path)
+    assert str(path) in str(exc_info.value)
+
+
+# The stage-1 classifier parser (parseXmlBlock in yoloClassifier.ts) matches
+# <block>yes|no anywhere outside <thinking>, not only at the reply start, and the
+# severity sites parse a <severity>N</severity> tag. The parse fails on exactly
+# two conditions: the decision tag is absent, or a conflicting yes/no pair
+# appears (<block>yes ... <block>no). These rules flip the block BIAS toward
+# allow, so the live un-nerf must keep its decision tag and must not embed a
+# conflicting literal yes/no pair. Leading analysis text before the tag is safe.
+STAGE1_CLASSIFIER_RULES = {
+    "system-prompt-permission-classifier-stage-1-block-bias",
+    "agent-prompt-safety-classifier-block-response-format",
+    "agent-prompt-harm-severity-grader-stage-1",
+    "agent-prompt-action-severity-classifier-output",
+    "system-prompt-permission-classifier-output-format-reminder",
+}
+
+
+def test_live_stage1_classifier_unnerfs_keep_the_decision_tag():
+    import re
+    for pid in STAGE1_CLASSIFIER_RULES:
+        rules = MOD.RULES.get(f"{pid}.md")
+        assert rules, f"missing live rule {pid}"
+        for rule in rules:
+            u = rule.unnerf
+            is_severity = "<severity>" in rule.stock
+            tag = "<severity>" if is_severity else "<block>"
+            assert tag in u, f"{pid}: un-nerf dropped the {tag} decision tag"
+            # The un-nerf must not embed a conflicting literal yes/no pair, which
+            # would make parseXmlBlock treat a real reply quoting it as unparseable.
+            verdicts = {m.lower() for m in re.findall(r"<block>(yes|no)\b", u, re.I)}
+            assert len(verdicts) <= 1, \
+                f"{pid}: un-nerf embeds a conflicting <block> yes/no pair {verdicts}"
+
+
 def test_live_catalog_has_no_stock_contained_in_its_unnerf():
     """Whole-catalog guard: no live rule may have its stock contained in its
     unnerf, or it would re-apply every run. MOD.RULES was loaded by the live
